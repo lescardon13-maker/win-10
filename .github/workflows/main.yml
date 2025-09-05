@@ -1,0 +1,19 @@
+name: Free RDP
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 9999
+
+    steps:
+    - name: Setup RDP
+      run: |
+        echo "powershell -command \"Set-LocalUser -Name 'runneradmin' -Password (ConvertTo-SecureString 'P@ssw0rd123' -AsPlainText -Force)\"" >> setup.ps1
+        echo "Enable-NetFirewallRule -DisplayGroup 'Remote Desktop'" >> setup.ps1
+        echo "Set-ItemProperty -Path 'HKLM:\\System\\CurrentControlSet\\Control\\Terminal Server' -Name 'fDenyTSConnections' -Value 0" >> setup.ps1
+        powershell -ExecutionPolicy Bypass -File setup.ps1
+        net user runneradmin P@ssw0rd123
+        echo "✅ RDP Enabled. Use IP and user: runneradmin / password: P@ssw0rd123"
+
